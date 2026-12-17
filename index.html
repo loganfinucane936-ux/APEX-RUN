@@ -41,18 +41,18 @@ hold('left','a');hold('rightbtn','d');hold('gas','w');hold('brake','s');
 let running=false,speed=0,pos=0,steer=0,dist=0,lap=1,elapsed=0,last=0,frame=0,best=Infinity;
 const maxSpeed=205,lapLength=10500;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function roadCurve(z){return Math.sin(z*.00022)*.55+Math.sin(z*.000075+1.2)*.8}
+function roadCurve(z){return Math.sin(z*.00062)*1.05+Math.sin(z*.00019+1.2)*1.15+Math.sin(z*.00105+.6)*.28}
 function draw(){
- const horizon=H*.39;ctx.fillStyle='#8fc4e4';ctx.fillRect(0,0,W,H);
+ const horizon=H*.45;ctx.fillStyle='#8fc4e4';ctx.fillRect(0,0,W,H);
  let sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#6eadd4');sky.addColorStop(1,'#d5e6e9');ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon);
  ctx.fillStyle='#6f8c79';ctx.beginPath();ctx.moveTo(0,horizon);for(let x=0;x<=W;x+=20)ctx.lineTo(x,horizon-20-Math.sin(x*.009)*13-Math.sin(x*.023)*6);ctx.lineTo(W,horizon);ctx.fill();
  ctx.fillStyle='#54745c';ctx.fillRect(0,horizon,W,H-horizon);
  const segments=90,base=dist,curve=roadCurve(base);
  for(let n=segments;n>0;n--){
    let z=n/segments,y=horizon+(H-horizon)*z*z,half=W*(.045+.42*z);
-   let bend=(roadCurve(base+(1-z)*2600)-curve)*W*.42*z,center=W/2+bend-pos*W*.22*z;
+   let bend=(roadCurve(base+(1-z)*3400)-curve)*W*.48*z,center=W/2+bend-pos*W*.18*z;
    let z2=(n-1)/segments,y2=horizon+(H-horizon)*z2*z2,half2=W*(.045+.42*z2);
-   let bend2=(roadCurve(base+(1-z2)*2600)-curve)*W*.42*z2,c2=W/2+bend2-pos*W*.22*z2;
+   let bend2=(roadCurve(base+(1-z2)*3400)-curve)*W*.48*z2,c2=W/2+bend2-pos*W*.18*z2;
    let stripe=(Math.floor((base+n*42)/180)%2);
    ctx.fillStyle=stripe?'#527c59':'#5b865f';ctx.fillRect(0,y2,W,y-y2+1);
    ctx.fillStyle=stripe?'#e6e5dc':'#bd3c35';ctx.beginPath();ctx.moveTo(center-half*1.08,y);ctx.lineTo(center+half*1.08,y);ctx.lineTo(c2+half2*1.08,y2);ctx.lineTo(c2-half2*1.08,y2);ctx.fill();
@@ -60,16 +60,16 @@ function draw(){
    if(Math.floor((base+n*55)/100)%2===0){ctx.strokeStyle='#e9e7d8';ctx.lineWidth=Math.max(1,4*z);ctx.beginPath();ctx.moveTo(center,y);ctx.lineTo(c2,y2);ctx.stroke()}
  }
  for(let i=0;i<18;i++){let z=((i*.137+((base*.00013)%1))%1),y=horizon+(H-horizon)*z*z,x=W/2+(i%2?1:-1)*(W*(.12+.58*z))+(roadCurve(base+(1-z)*2600)-curve)*W*.42*z,r=5+z*25;ctx.fillStyle='#344d3a';ctx.beginPath();ctx.arc(x,y-r*.55,r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#68513a';ctx.fillRect(x-r*.12,y-r*.2,r*.24,r*.9)}
- const carX=W/2+pos*W*.28,carY=H*.82,scale=Math.min(W/900,H/650);ctx.save();ctx.translate(carX,carY);ctx.scale(scale,scale);
- ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,36,92,20,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#171d24';ctx.fillRect(-78,-2,20,48);ctx.fillRect(58,-2,20,48);
- let body=ctx.createLinearGradient(0,-35,0,42);body.addColorStop(0,'#ff735c');body.addColorStop(.45,'#d93628');body.addColorStop(1,'#791b1b');ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(-65,34);ctx.lineTo(-53,-18);ctx.quadraticCurveTo(-40,-48,-22,-52);ctx.lineTo(24,-52);ctx.quadraticCurveTo(47,-42,57,-15);ctx.lineTo(68,34);ctx.quadraticCurveTo(0,48,-68,34);ctx.fill();
- ctx.fillStyle='#263d4c';ctx.beginPath();ctx.moveTo(-39,-20);ctx.lineTo(-22,-43);ctx.lineTo(22,-43);ctx.lineTo(42,-18);ctx.closePath();ctx.fill();ctx.fillStyle='#fff2d5';ctx.fillRect(-52,15,18,7);ctx.fillRect(34,15,18,7);ctx.fillStyle='#262a30';ctx.fillRect(-62,36,124,8);ctx.restore();
+ const carX=W/2+pos*W*.18,carY=H*.835,scale=Math.min(W/820,H/590);ctx.save();ctx.translate(carX,carY);ctx.rotate(steer*.13);ctx.scale(scale,scale);
+ ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,43,88,17,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111820';ctx.fillRect(-73,-3,21,53);ctx.fillRect(52,-3,21,53);
+ let body=ctx.createLinearGradient(0,-35,0,42);body.addColorStop(0,'#ff735c');body.addColorStop(.45,'#d93628');body.addColorStop(1,'#791b1b');ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(-72,35);ctx.lineTo(-63,-12);ctx.quadraticCurveTo(-54,-34,-36,-42);ctx.lineTo(36,-42);ctx.quadraticCurveTo(54,-34,63,-12);ctx.lineTo(72,35);ctx.quadraticCurveTo(0,54,-72,35);ctx.fill();
+ ctx.fillStyle='#263d4c';ctx.beginPath();ctx.moveTo(-43,-17);ctx.lineTo(-31,-36);ctx.lineTo(31,-36);ctx.lineTo(43,-17);ctx.closePath();ctx.fill();ctx.fillStyle='#ffb2a2';ctx.fillRect(-53,18,19,9);ctx.fillRect(34,18,19,9);ctx.fillStyle='#262a30';ctx.fillRect(-67,37,134,9);ctx.fillStyle='#d9e0e5';ctx.fillRect(-48,43,96,4);ctx.restore();
  let vg=ctx.createRadialGradient(W/2,H*.55,H*.15,W/2,H*.55,H*.85);vg.addColorStop(.55,'#0000');vg.addColorStop(1,'#07101c66');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
 }
 function update(dt){
  if(!running)return;let gas=keys.w||keys.arrowup,brake=keys.s||keys.arrowdown,left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright;
- speed+=gas?65*dt:-17*dt;if(brake)speed-=100*dt;speed=clamp(speed,0,maxSpeed);
- let turn=(right?1:0)-(left?1:0);steer+=(turn-steer)*Math.min(1,dt*5);pos+=steer*dt*(.48+speed/240);pos-=roadCurve(dist)*dt*(speed/110)*.09;pos=clamp(pos,-1.45,1.45);if(Math.abs(pos)>1.02)speed=Math.max(35,speed-48*dt);
+ speed+=gas?72*dt:-24*dt;if(brake)speed-=115*dt;speed=clamp(speed,0,maxSpeed);
+ let turn=(right?1:0)-(left?1:0);steer+=(turn-steer)*Math.min(1,dt*9);pos+=steer*dt*(.62+speed/185);pos-=roadCurve(dist+500)*dt*(speed/110)*.055;pos=clamp(pos,-1.45,1.45);if(Math.abs(pos)>1.02)speed=Math.max(30,speed-65*dt);
  dist+=speed*1.15*dt;elapsed+=dt;
  if(dist>=lapLength*lap){lap++;if(lap>3){running=false;best=Math.min(best,elapsed);document.getElementById('menu').innerHTML='<div class="small">CHECKERED FLAG</div><h1>RACE COMPLETE</h1><p>Your time: '+format(elapsed)+'<br>Best: '+format(best)+'</p><button onclick="location.reload()">RACE AGAIN</button>';document.getElementById('overlay').style.display='grid'}else document.getElementById('lap').textContent=lap+' / 3'}
  document.getElementById('speed').innerHTML=String(Math.round(speed)).padStart(3,'0')+' <span style="font-size:12px">MPH</span>';document.getElementById('gear').textContent='GEAR '+Math.max(1,Math.min(6,Math.floor(speed/34)+1));document.getElementById('time').textContent=format(elapsed);document.getElementById('lap').textContent=Math.min(lap,3)+' / 3';
