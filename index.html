@@ -64,16 +64,16 @@ const defs=[
 {id:'psu',name:'850W Modular Power Supply',type:'Power supply',price:139,desc:'Fully modular power unit',make:makePSU,pos:[.72,-1.48,.65],scale:1},
 {id:'ssd',name:'Blaze NVMe 2TB SSD',type:'Storage',price:159,desc:'High-speed solid state storage',make:makeSSD,pos:[.7,.05,.75],scale:1}
 ];
-let installed={},selected='cpu',auto=false,drag=false,px=0,py=0,rotY=-.38,rotX=-.08,zoom=1.0;
+let installed={},selected='cpu',auto=false,drag=false,px=0,py=0,startX=0,startY=0,rotY=-.38,rotX=-.08,zoom=1.0;
 function renderParts(){document.getElementById('parts').innerHTML=defs.map(d=>'<button class="part '+(selected===d.id?'active':'')+'" data-id="'+d.id+'"><span><b>'+d.name+'</b><small>'+d.type+'</small></span><span class="price">$'+d.price+'</span></button>').join('');document.querySelectorAll('.part').forEach(b=>b.onclick=()=>{selected=b.dataset.id;renderParts();toast('Selected '+defs.find(d=>d.id===selected).type+'. Click the matching slot in the case.')})}
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.opacity=0,2200)}
 function updateUI(){let total=defs.filter(d=>installed[d.id]).reduce((a,d)=>a+d.price,0);document.getElementById('total').textContent='$'+total.toLocaleString();document.getElementById('installed').innerHTML=defs.map(d=>'<div class="slot '+(installed[d.id]?'done':'')+'"><b>'+(installed[d.id]?'✓ ':'○ ')+d.type+'</b><small>'+(installed[d.id]?d.name:'Not installed')+'</small></div>').join('');let count=Object.keys(installed).length;document.getElementById('compat').textContent=count===defs.length?'Ready to test':count+' / '+defs.length+' parts';}
 function install(id){let d=defs.find(x=>x.id===id);if(installed[id]){toast(d.type+' already installed');return}let obj=d.make();obj.position.set(...d.pos);slots[id].add(obj);installed[id]=obj;updateUI();toast(d.name+' installed!')}
 function removeAll(){for(let d of defs){let g=slots[d.id];while(g.children.length){let o=g.children[0];g.remove(o)}}installed={};updateUI();toast('Build cleared')}
-function rayInstall(ev){let r=renderer.domElement.getBoundingClientRect(),mouse=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-((ev.clientY-r.top)/r.height*2-1)),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);let hits=ray.intersectObjects(Object.values(slots),true);if(hits.length){install(selected);return true}return false}
-renderer.domElement.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+function rayInstall(ev){let r=renderer.domElement.getBoundingClientRect(),mouse=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-((ev.clientY-r.top)/r.height*2-1)),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);let hits=ray.intersectObjects(caseGroup.children,true);if(hits.length){install(selected);return true}return false}
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;startX=e.clientX;startY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
 renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-px,dy=e.clientY-py;rotY+=dx*.008;rotX=Math.max(-.65,Math.min(.55,rotX+dy*.006));px=e.clientX;py=e.clientY});
-renderer.domElement.addEventListener('pointerup',e=>{if(drag){let moved=Math.abs(e.clientX-px)+Math.abs(e.clientY-py);drag=false;if(moved<5)rayInstall(e)}});
+renderer.domElement.addEventListener('pointerup',e=>{if(drag){let moved=Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY);drag=false;if(moved<5)rayInstall(e)}});
 renderer.domElement.addEventListener('wheel',e=>{zoom=Math.max(.65,Math.min(1.65,zoom+e.deltaY*-.001));e.preventDefault()},{passive:false});
 document.getElementById('rotate').onclick=()=>{auto=!auto;document.getElementById('rotate').textContent='Auto rotate: '+(auto?'ON':'OFF')};
 document.getElementById('reset').onclick=()=>{rotY=-.38;rotX=-.08;zoom=1};
