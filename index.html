@@ -11,7 +11,7 @@
 .big{font-size:30px;font-weight:800;letter-spacing:1px}.small{color:#aebdca;font-size:11px;letter-spacing:1.5px}
 #right{text-align:right}#bottom{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#08111dcc;border:1px solid #ffffff28;border-radius:12px;padding:9px 15px;color:#dce7ef;pointer-events:none}
 #overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#07101c88,#07101ccc);text-align:center}
-#menu{max-width:540px;padding:32px;border:1px solid #ffffff30;background:#0a1422ed;border-radius:20px;box-shadow:0 25px 80px #0009}
+#menu{width:min(920px,94vw);max-height:92vh;overflow:auto;padding:28px;border:1px solid #ffffff30;background:#0a1422ed;border-radius:20px;box-shadow:0 25px 80px #0009}.showroom{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);gap:20px;align-items:center;margin:18px 0;text-align:left}.showroom iframe{width:100%;height:310px;border:0;border-radius:12px;background:#101a28}.showroom-copy{min-width:0}.credit{font-size:11px;color:#9eafbf;margin-top:10px}.credit a{color:#b9d8f5}@media(max-width:650px){.showroom{grid-template-columns:1fr}.showroom iframe{height:230px}#menu{padding:18px}}
 h1{font-size:42px;letter-spacing:5px;margin:0 0 6px}p{color:#b8c6d3;line-height:1.6}
 button{border:0;border-radius:9px;background:#e94e36;color:white;padding:13px 26px;font-weight:800;font-size:14px;cursor:pointer;letter-spacing:1px}
 #touch{position:fixed;bottom:70px;left:0;right:0;display:none;justify-content:space-between;padding:0 22px;pointer-events:none}
@@ -27,7 +27,7 @@ button{border:0;border-radius:9px;background:#e94e36;color:white;padding:13px 26
 </div>
 <div id="bottom">W / ↑ ACCELERATE　 S / ↓ BRAKE　 A D / ← → STEER　 SPACE HANDBRAKE</div>
 <div id="touch"><div><button class="touchbtn" id="left">◀</button> <button class="touchbtn" id="rightbtn">▶</button></div><div><button class="touchbtn" id="brake">▼</button> <button class="touchbtn" id="gas">▲</button></div></div>
-<div id="overlay"><div id="menu"><div class="small">HIGH-SPEED CIRCUIT EXPERIENCE</div><h1>APEX RUN</h1><p>Push through a fast, flowing circuit with responsive handling, dynamic scenery, tire marks and a cockpit-style speed display.</p><p><b>Target performance: 45 FPS.</b> Actual frame rate depends on your device and browser.</p><button id="start">START RACE</button></div></div>
+<div id="overlay"><div id="menu"><div class="small">HIGH-SPEED CIRCUIT EXPERIENCE</div><h1>APEX RUN</h1><div class="showroom"><iframe title="Interactive 3D classic sports car preview from Sketchfab" src="https://sketchfab.com/models/8568d9d14a994b9cae59499f0dbed21e/embed?autostart=1&ui_theme=dark" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe><div class="showroom-copy"><div class="small">3D SHOWROOM PREVIEW</div><h2 style="margin:8px 0">Classic Turbo</h2><p>Explore a detailed 3D sports-car model before starting your race. Drag to rotate and inspect it.</p><p><b>Target performance: 45 FPS.</b> Actual frame rate depends on your device and browser.</p><div class="credit">3D model: <a href="https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e" target="_blank" rel="noopener">Lionsharp Studios on Sketchfab</a> · CC Attribution. Vehicle design belongs to Porsche AG.</div></div></div><button id="start">START RACE</button></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
