@@ -1,82 +1,86 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>APEX RUN — Racing</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PC Forge — PC Building Simulator</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#090d13;color:#eef4fb;font:14px system-ui,Arial;overflow:hidden}
-#game{display:block;width:100vw;height:100vh;background:#9bc8e7}
-#hud{position:fixed;inset:0;pointer-events:none;padding:18px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 8px #000}
-.panel{background:#08111dcc;border:1px solid #ffffff28;border-radius:12px;padding:12px 16px;backdrop-filter:blur(8px)}
-.big{font-size:30px;font-weight:800;letter-spacing:1px}.small{color:#aebdca;font-size:11px;letter-spacing:1.5px}
-#right{text-align:right}#bottom{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#08111dcc;border:1px solid #ffffff28;border-radius:12px;padding:9px 15px;color:#dce7ef;pointer-events:none}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#07101c88,#07101ccc);text-align:center}
-#menu{width:min(920px,94vw);max-height:92vh;overflow:auto;padding:28px;border:1px solid #ffffff30;background:#0a1422ed;border-radius:20px;box-shadow:0 25px 80px #0009}.showroom{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(230px,.85fr);gap:20px;align-items:center;margin:18px 0;text-align:left}.showroom iframe{width:100%;height:310px;border:0;border-radius:12px;background:#101a28}.showroom-copy{min-width:0}.credit{font-size:11px;color:#9eafbf;margin-top:10px}.credit a{color:#b9d8f5}@media(max-width:650px){.showroom{grid-template-columns:1fr}.showroom iframe{height:230px}#menu{padding:18px}}
-h1{font-size:42px;letter-spacing:5px;margin:0 0 6px}p{color:#b8c6d3;line-height:1.6}
-button{border:0;border-radius:9px;background:#e94e36;color:white;padding:13px 26px;font-weight:800;font-size:14px;cursor:pointer;letter-spacing:1px}
-#touch{position:fixed;bottom:70px;left:0;right:0;display:none;justify-content:space-between;padding:0 22px;pointer-events:none}
-.touchbtn{pointer-events:auto;background:#111c2bcc;border:1px solid #ffffff44;border-radius:50%;width:66px;height:66px;color:white;font-size:22px;touch-action:none}
-@media(max-width:700px){#touch{display:flex}h1{font-size:32px}}
-</style>
-</head>
-<body>
-<canvas id="game"></canvas>
-<div id="hud">
- <div class="panel"><div class="small">APEX RUN / CIRCUIT 01</div><div class="big" id="speed">000 <span style="font-size:12px">MPH</span></div><div id="gear">GEAR 1</div></div>
- <div id="right" class="panel"><div class="small">LAP</div><div class="big" id="lap">1 / 3</div><div id="time">00:00.0</div><div class="small" id="best">BEST --:--.-</div></div>
-</div>
-<div id="bottom">W / ↑ ACCELERATE　 S / ↓ BRAKE　 A D / ← → STEER　 SPACE HANDBRAKE</div>
-<div id="touch"><div><button class="touchbtn" id="left">◀</button> <button class="touchbtn" id="rightbtn">▶</button></div><div><button class="touchbtn" id="brake">▼</button> <button class="touchbtn" id="gas">▲</button></div></div>
-<div id="overlay"><div id="menu"><div class="small">HIGH-SPEED CIRCUIT EXPERIENCE</div><h1>APEX RUN</h1><div class="showroom"><iframe title="Interactive 3D classic sports car preview from Sketchfab" src="https://sketchfab.com/models/8568d9d14a994b9cae59499f0dbed21e/embed?autostart=1&ui_theme=dark" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe><div class="showroom-copy"><div class="small">3D SHOWROOM PREVIEW</div><h2 style="margin:8px 0">Classic Turbo</h2><p>Explore a detailed 3D sports-car model before starting your race. Drag to rotate and inspect it.</p><p><b>Target performance: 45 FPS.</b> Actual frame rate depends on your device and browser.</p><div class="credit">3D model: <a href="https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e" target="_blank" rel="noopener">Lionsharp Studios on Sketchfab</a> · CC Attribution. Vehicle design belongs to Porsche AG.</div></div></div><button id="start">START RACE</button></div></div>
-<script>
-(()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
-let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,1.5);
-function resize(){W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
-addEventListener('resize',resize);resize();
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-function hold(id,key){let el=document.getElementById(id);el.onpointerdown=e=>{e.preventDefault();keys[key]=true};['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,()=>keys[key]=false))}
-hold('left','a');hold('rightbtn','d');hold('gas','w');hold('brake','s');
-let running=false,speed=0,pos=0,steer=0,dist=0,lap=1,elapsed=0,last=0,frame=0,best=Infinity;
-const maxSpeed=205,lapLength=10500;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function roadCurve(z){return Math.sin(z*.00031)*1.65+Math.sin(z*.000105+1.2)*1.25+Math.sin(z*.00057+.6)*.42+Math.sin(z*.00082+2.1)*.18}
-function draw(){
- const horizon=H*.35;ctx.fillStyle='#8fc4e4';ctx.fillRect(0,0,W,H);
- let sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#6eadd4');sky.addColorStop(1,'#d5e6e9');ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon);
- ctx.fillStyle='#6f8c79';ctx.beginPath();ctx.moveTo(0,horizon);for(let x=0;x<=W;x+=20)ctx.lineTo(x,horizon-20-Math.sin(x*.009)*13-Math.sin(x*.023)*6);ctx.lineTo(W,horizon);ctx.fill();
- ctx.fillStyle='#54745c';ctx.fillRect(0,horizon,W,H-horizon);
- const segments=110,base=dist,curve=roadCurve(base);
- for(let n=segments;n>0;n--){
-   let z=n/segments,y=horizon+(H-horizon)*z*z,half=W*(.045+.42*z);
-   let bend=(roadCurve(base+(1-z)*5200)-curve)*W*.62*z,center=W/2+bend-pos*W*.13*z;
-   let z2=(n-1)/segments,y2=horizon+(H-horizon)*z2*z2,half2=W*(.045+.42*z2);
-   let bend2=(roadCurve(base+(1-z2)*5200)-curve)*W*.62*z2,c2=W/2+bend2-pos*W*.13*z2;
-   let stripe=(Math.floor((base+n*42)/180)%2);
-   ctx.fillStyle=stripe?'#527c59':'#5b865f';ctx.fillRect(0,y2,W,y-y2+1);
-   ctx.fillStyle='#c8c9c5';ctx.beginPath();ctx.moveTo(center-half*1.12,y);ctx.lineTo(center+half*1.12,y);ctx.lineTo(c2+half2*1.12,y2);ctx.lineTo(c2-half2*1.12,y2);ctx.fill();
-   ctx.fillStyle=stripe?'#343a40':'#3a4045';ctx.beginPath();ctx.moveTo(center-half,y);ctx.lineTo(center+half,y);ctx.lineTo(c2+half2,y2);ctx.lineTo(c2-half2,y2);ctx.fill();
-   if(Math.floor((base+n*70)/220)%2===0){ctx.strokeStyle='#f5f2dc';ctx.lineWidth=Math.max(1,3.2*z);for(const lane of [-.34,.34]){ctx.beginPath();ctx.moveTo(center+half*lane,y);ctx.lineTo(c2+half2*lane,y2);ctx.stroke()}}
- }
- for(let i=0;i<18;i++){let z=((i*.137+((base*.00013)%1))%1),y=horizon+(H-horizon)*z*z,x=W/2+(i%2?1:-1)*(W*(.12+.58*z))+(roadCurve(base+(1-z)*2600)-curve)*W*.42*z,r=5+z*25;ctx.fillStyle='#344d3a';ctx.beginPath();ctx.arc(x,y-r*.55,r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#68513a';ctx.fillRect(x-r*.12,y-r*.2,r*.24,r*.9)}
- const carX=W/2+pos*W*.13,carY=H*.89,scale=Math.min(W/390,H/290);ctx.save();ctx.translate(carX,carY);ctx.rotate(steer*.09);ctx.scale(scale,scale);
- ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,43,88,17,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111820';ctx.fillRect(-73,-3,21,53);ctx.fillRect(52,-3,21,53);
- let body=ctx.createLinearGradient(0,-35,0,42);body.addColorStop(0,'#ff735c');body.addColorStop(.45,'#d93628');body.addColorStop(1,'#791b1b');ctx.fillStyle=body;ctx.beginPath();ctx.moveTo(-72,35);ctx.lineTo(-63,-12);ctx.quadraticCurveTo(-54,-34,-36,-42);ctx.lineTo(36,-42);ctx.quadraticCurveTo(54,-34,63,-12);ctx.lineTo(72,35);ctx.quadraticCurveTo(0,54,-72,35);ctx.fill();
- ctx.fillStyle='#263d4c';ctx.beginPath();ctx.moveTo(-43,-17);ctx.lineTo(-31,-36);ctx.lineTo(31,-36);ctx.lineTo(43,-17);ctx.closePath();ctx.fill();ctx.fillStyle='#ffb2a2';ctx.fillRect(-53,18,19,9);ctx.fillRect(34,18,19,9);ctx.fillStyle='#262a30';ctx.fillRect(-67,37,134,9);ctx.fillStyle='#d9e0e5';ctx.fillRect(-48,43,96,4);ctx.restore();
- let vg=ctx.createRadialGradient(W/2,H*.55,H*.15,W/2,H*.55,H*.85);vg.addColorStop(.55,'#0000');vg.addColorStop(1,'#07101c66');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-}
-function update(dt){
- if(!running)return;let gas=keys.w||keys.arrowup,brake=keys.s||keys.arrowdown,left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright;
- speed+=gas?72*dt:-24*dt;if(brake)speed-=115*dt;speed=clamp(speed,0,maxSpeed);
- let turn=(right?1:0)-(left?1:0);steer+=(turn-steer)*Math.min(1,dt*9);pos+=steer*dt*(.62+speed/185);pos-=roadCurve(dist+500)*dt*(speed/110)*.055;pos=clamp(pos,-1.45,1.45);if(Math.abs(pos)>1.02)speed=Math.max(30,speed-65*dt);
- dist+=speed*1.15*dt;elapsed+=dt;
- if(dist>=lapLength*lap){lap++;if(lap>3){running=false;best=Math.min(best,elapsed);document.getElementById('menu').innerHTML='<div class="small">CHECKERED FLAG</div><h1>RACE COMPLETE</h1><p>Your time: '+format(elapsed)+'<br>Best: '+format(best)+'</p><button onclick="location.reload()">RACE AGAIN</button>';document.getElementById('overlay').style.display='grid'}else document.getElementById('lap').textContent=lap+' / 3'}
- document.getElementById('speed').innerHTML=String(Math.round(speed)).padStart(3,'0')+' <span style="font-size:12px">MPH</span>';document.getElementById('gear').textContent='GEAR '+Math.max(1,Math.min(6,Math.floor(speed/34)+1));document.getElementById('time').textContent=format(elapsed);document.getElementById('lap').textContent=Math.min(lap,3)+' / 3';
-}
-function format(t){let m=Math.floor(t/60),s=(t%60).toFixed(1);return String(m).padStart(2,'0')+':'+s.padStart(4,'0')}
-function loop(now){let dt=Math.min((now-last)/1000||0,.05);last=now;update(dt);draw();frame++;requestAnimationFrame(loop)}
-document.getElementById('start').onclick=()=>{document.getElementById('overlay').style.display='none';running=true;last=performance.now()};requestAnimationFrame(loop);
-})();
-</script>
-</body></html>
+:root{color-scheme:dark;--bg:#080d15;--panel:#111b29;--line:#27384b;--muted:#91a5ba;--blue:#55b7ff;--green:#54dfaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf5ff;font:14px Inter,system-ui,Arial;overflow:hidden}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#0c1420}
+.brand{font-weight:900;letter-spacing:2px}.brand span{color:var(--blue)}.sub{color:var(--muted);font-size:11px;letter-spacing:1.5px}
+main{height:calc(100vh - 62px);display:grid;grid-template-columns:280px minmax(0,1fr) 300px}
+aside{background:#0d1622;padding:16px;overflow:auto}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}
+h2{font-size:15px;margin:4px 0 13px}.section{margin-bottom:20px}.muted{color:var(--muted)}.parts{display:grid;gap:8px}
+.part{width:100%;text-align:left;background:#121f2e;border:1px solid #293d52;border-radius:9px;color:#e9f3fc;padding:10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.part:hover,.part.active{border-color:var(--blue);background:#152b40}.part small{display:block;color:var(--muted);margin-top:3px}.price{color:#a9d9ff;white-space:nowrap}
+#viewport{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 42%,#1c3044 0,#0b1420 65%,#080d15 100%)}canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:18px;bottom:16px;color:#a9bbcc;background:#09121dcc;border:1px solid #31465c;padding:9px 12px;border-radius:8px;font-size:12px;pointer-events:none}
+.toptools{position:absolute;top:14px;left:14px;display:flex;gap:8px}.tool{border:1px solid #33485f;background:#101c2bdc;color:#eaf5ff;padding:9px 12px;border-radius:8px;cursor:pointer}
+.stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #25364a}.stat b{font-variant-numeric:tabular-nums}.total{font-size:24px;font-weight:900;color:var(--green);margin:12px 0}
+.action{width:100%;padding:12px;border:0;border-radius:9px;background:linear-gradient(100deg,#188edb,#46c3f5);color:#06111d;font-weight:900;cursor:pointer;margin-top:9px}
+.action.secondary{background:#1b2b3d;color:#eaf5ff;border:1px solid #354a60}
+.slot{padding:10px;border:1px solid #293b50;border-radius:8px;margin:7px 0;background:#101b29}.slot.done{border-color:#267b62}.slot b{display:block}.slot small{color:var(--muted)}
+#toast{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:10px 16px;background:#102b29;border:1px solid #2d8a6d;border-radius:9px;color:#baf8df;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(max-width:900px){main{grid-template-columns:220px 1fr}.right{display:none}}
+@media(max-width:620px){body{overflow:auto}main{height:auto;min-height:calc(100vh - 62px);grid-template-columns:1fr;grid-template-rows:auto 58vh}.left{border:0;border-bottom:1px solid var(--line)}#viewport{grid-row:2}.right{display:block;border:0;border-top:1px solid var(--line)}aside{max-height:none}.parts{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><div><div class="brand">PC <span>FORGE</span></div><div class="sub">REALISTIC PC BUILDING WORKSHOP</div></div><div class="sub">BUILD • INSTALL • TEST</div></header>
+<main><aside class="left"><div class="section"><h2>COMPONENT SHOP</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Select a part, then click its highlighted installation area in the case.</div><div id="parts" class="parts"></div></div><div class="section"><h2>BUILD GUIDE</h2><div class="muted" style="font-size:12px">Install the core components to finish your first PC. Rotate the case to inspect it.</div></div></aside>
+<div id="viewport"><div class="toptools"><button class="tool" id="rotate">Auto rotate: OFF</button><button class="tool" id="reset">Reset build</button></div><div id="toast"></div><div class="hint">Drag to rotate • Scroll to zoom • Select a component, then click its slot</div></div>
+<aside class="right"><h2>YOUR BUILD</h2><div class="stat"><span class="muted">Build value</span><b id="total">$0</b></div><div class="stat"><span class="muted">Compatibility</span><b id="compat">In progress</b></div><div style="margin-top:16px"><h2>INSTALLED PARTS</h2><div id="installed"></div></div><button class="action" id="test">POWER ON PC</button><button class="action secondary" id="clear">Remove all parts</button><p class="muted" style="font-size:11px;line-height:1.5">Prototype game. Component shapes are original procedural 3D models, not manufacturer CAD replicas. Product names are fictional.</p></aside></main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const viewport=document.getElementById('viewport'),scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1420);
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(5.4,3.5,7.8);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;viewport.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xbddcff,0x25303b,2.0));const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(4,7,5);scene.add(key);const rim=new THREE.PointLight(0x39aaff,28,12);rim.position.set(-4,3,-2);scene.add(rim);
+const mat=(color,metal=0,rough=.45,extra={})=>new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough,...extra});
+const dark=mat(0x101720,.55,.38),black=mat(0x070b10,.25,.3),silver=mat(0x9caab7,.8,.25),board=mat(0x142d27,.25,.55),glass=new THREE.MeshPhysicalMaterial({color:0x6e9fbd,metalness:.15,roughness:.12,transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false});
+const caseGroup=new THREE.Group();scene.add(caseGroup);
+function box(parent,w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
+function cyl(parent,r1,r2,h,m,x,y,z,axis='y',seg=40){let o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);if(axis==='z')o.rotation.x=Math.PI/2;if(axis==='x')o.rotation.z=Math.PI/2;parent.add(o);return o}
+function torus(parent,r,t,m,x,y,z,axis='z'){let o=new THREE.Mesh(new THREE.TorusGeometry(r,t,12,48),m);o.position.set(x,y,z);if(axis==='x')o.rotation.y=Math.PI/2;if(axis==='y')o.rotation.x=Math.PI/2;parent.add(o);return o}
+const caseW=3.35,caseH=4.2,caseD=2.15;
+box(caseGroup,caseW,.12,caseD,dark,0,-2.05,0);box(caseGroup,caseW,.12,caseD,dark,0,2.05,0);
+box(caseGroup,.12,caseH,caseD,dark,-1.62,0,0);box(caseGroup,.12,caseH,caseD,dark,1.62,0,0);
+box(caseGroup,caseW,caseH,.12,dark,0,0,-1.02);box(caseGroup,caseW,caseH,.12,dark,0,0,1.02);
+box(caseGroup,3.18,3.98,.018,glass,0,0,1.09);
+for(let x of [-1.48,1.48])for(let y of [-1.9,1.9])cyl(caseGroup,.045,.045,.06,silver,x,y,1.12,'z',16);
+const front=mat(0x171f2a,.65,.3);box(caseGroup,3.05,3.85,.04,front,0,0,-1.1);
+for(let x of [-.85,0,.85]){cyl(caseGroup,.49,.49,.045,black,x,.35,-1.14,'z');torus(caseGroup,.43,.035,mat(0x3b5266,.6,.25),x,.35,-1.17);for(let j=0;j<7;j++){let a=j*Math.PI*2/7;let blade=box(caseGroup,.11,.56,.025,mat(0x52677a,.55,.3),x+Math.cos(a)*.18,.35+Math.sin(a)*.18,-1.19);blade.rotation.z=a}}
+const interior=new THREE.Group();caseGroup.add(interior);
+box(interior,2.92,3.78,.045,board,0,0,.89);
+for(let x of [-1.36,1.36])for(let y of [-1.78,1.78])box(interior,.13,.13,.12,silver,x,y,.82);
+const slots={cpu:new THREE.Group(),gpu:new THREE.Group(),ram:new THREE.Group(),cooler:new THREE.Group(),psu:new THREE.Group(),ssd:new THREE.Group()};
+for(let [k,g] of Object.entries(slots))interior.add(g);
+function makeCPU(){let g=new THREE.Group();box(g,.82,.13,.82,silver,0,0,0);box(g,.62,.055,.62,mat(0x9da8b3,.8,.2),0,.095,0);box(g,.45,.015,.45,mat(0x252e39,.55,.25),0,.13,0);return g}
+function makeRAM(){let g=new THREE.Group();box(g,.25,1.22,.19,black,0,0,0);box(g,.21,.88,.205,mat(0x202e43,.6,.28),0,0,.01);for(let y of [-.34,-.12,.1,.32])box(g,.13,.12,.018,mat(0x36a9ff,.45,.2,{emissive:0x073b69}),0,y,.12);box(g,.24,.06,.2,silver,0,.62,0);return g}
+function makeGPU(){let g=new THREE.Group();box(g,2.15,.36,.72,black,0,0,0);box(g,1.95,.08,.69,mat(0x252e3b,.7,.25),0,.2,0);for(let x of [-.58,.58]){cyl(g,.22,.22,.045,dark,x,.22,.38,'z');torus(g,.18,.025,mat(0x4c91c5,.6,.25),x,.22,.41);cyl(g,.045,.045,.05,silver,x,.22,.42,'z')}box(g,.12,.18,.66,silver,-1.03,0,0);return g}
+function makeCooler(){let g=new THREE.Group();box(g,1.1,.13,1.1,dark,0,0,0);cyl(g,.43,.43,.12,black,0,.13,0);torus(g,.37,.035,mat(0x42bfff,.4,.2,{emissive:0x063d66}),0,.2,0,'y');for(let i=0;i<9;i++){let a=i*Math.PI*2/9;let b=box(g,.1,.025,.32,silver,Math.cos(a)*.15,.21,Math.sin(a)*.15);b.rotation.y=-a}return g}
+function makePSU(){let g=new THREE.Group();box(g,1.25,.62,1.0,black,0,0,0);box(g,1.1,.48,.03,dark,0,0,.52);for(let i=0;i<5;i++)box(g,.04,.36,.02,silver,-.42+i*.21,0,.55);return g}
+function makeSSD(){let g=new THREE.Group();box(g,1.1,.12,.48,mat(0x18222e,.5,.32),0,0,0);box(g,.3,.02,.26,mat(0x4e5f70,.6,.25),-.25,.07,0);box(g,.22,.02,.26,mat(0x4e5f70,.6,.25),.25,.07,0);return g}
+const defs=[
+{id:'cpu',name:'Apex Core X8 CPU',type:'Processor',price:329,desc:'8-core desktop processor',make:makeCPU,pos:[-.65,.9,.73],scale:1},
+{id:'ram',name:'Vortex RGB DDR5 32GB',type:'Memory',price:119,desc:'Two illuminated memory modules',make:makeRAM,pos:[.55,.78,.72],scale:1},
+{id:'gpu',name:'Nova RTX 5070 Graphics',type:'Graphics card',price:649,desc:'Triple-fan performance GPU',make:makeGPU,pos:[0,-.35,.45],scale:1},
+{id:'cooler',name:'FrostFlow 240 Cooler',type:'CPU cooler',price:99,desc:'RGB tower-style cooling block',make:makeCooler,pos:[-.65,.9,.98],scale:1},
+{id:'psu',name:'850W Modular Power Supply',type:'Power supply',price:139,desc:'Fully modular power unit',make:makePSU,pos:[.72,-1.48,.65],scale:1},
+{id:'ssd',name:'Blaze NVMe 2TB SSD',type:'Storage',price:159,desc:'High-speed solid state storage',make:makeSSD,pos:[.7,.05,.75],scale:1}
+];
+let installed={},selected='cpu',auto=false,drag=false,px=0,py=0,rotY=-.38,rotX=-.08,zoom=1.0;
+function renderParts(){document.getElementById('parts').innerHTML=defs.map(d=>'<button class="part '+(selected===d.id?'active':'')+'" data-id="'+d.id+'"><span><b>'+d.name+'</b><small>'+d.type+'</small></span><span class="price">$'+d.price+'</span></button>').join('');document.querySelectorAll('.part').forEach(b=>b.onclick=()=>{selected=b.dataset.id;renderParts();toast('Selected '+defs.find(d=>d.id===selected).type+'. Click the matching slot in the case.')})}
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.opacity=0,2200)}
+function updateUI(){let total=defs.filter(d=>installed[d.id]).reduce((a,d)=>a+d.price,0);document.getElementById('total').textContent='$'+total.toLocaleString();document.getElementById('installed').innerHTML=defs.map(d=>'<div class="slot '+(installed[d.id]?'done':'')+'"><b>'+(installed[d.id]?'✓ ':'○ ')+d.type+'</b><small>'+(installed[d.id]?d.name:'Not installed')+'</small></div>').join('');let count=Object.keys(installed).length;document.getElementById('compat').textContent=count===defs.length?'Ready to test':count+' / '+defs.length+' parts';}
+function install(id){let d=defs.find(x=>x.id===id);if(installed[id]){toast(d.type+' already installed');return}let obj=d.make();obj.position.set(...d.pos);slots[id].add(obj);installed[id]=obj;updateUI();toast(d.name+' installed!')}
+function removeAll(){for(let d of defs){let g=slots[d.id];while(g.children.length){let o=g.children[0];g.remove(o)}}installed={};updateUI();toast('Build cleared')}
+function rayInstall(ev){let r=renderer.domElement.getBoundingClientRect(),mouse=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-((ev.clientY-r.top)/r.height*2-1)),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);let hits=ray.intersectObjects(Object.values(slots),true);if(hits.length){install(selected);return true}return false}
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-px,dy=e.clientY-py;rotY+=dx*.008;rotX=Math.max(-.65,Math.min(.55,rotX+dy*.006));px=e.clientX;py=e.clientY});
+renderer.domElement.addEventListener('pointerup',e=>{if(drag){let moved=Math.abs(e.clientX-px)+Math.abs(e.clientY-py);drag=false;if(moved<5)rayInstall(e)}});
+renderer.domElement.addEventListener('wheel',e=>{zoom=Math.max(.65,Math.min(1.65,zoom+e.deltaY*-.001));e.preventDefault()},{passive:false});
+document.getElementById('rotate').onclick=()=>{auto=!auto;document.getElementById('rotate').textContent='Auto rotate: '+(auto?'ON':'OFF')};
+document.getElementById('reset').onclick=()=>{rotY=-.38;rotX=-.08;zoom=1};
+document.getElementById('clear').onclick=removeAll;
+document.getElementById('test').onclick=()=>{if(Object.keys(installed).length<defs.length){toast('Install all six components before powering on.');return}toast('Power on successful! All components detected. RGB lighting enabled.')};
+function resize(){let w=viewport.clientWidth,h=viewport.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}
+new ResizeObserver(resize).observe(viewport);resize();renderParts();updateUI();
+const floor=new THREE.Mesh(new THREE.CircleGeometry(5,64),mat(0x111d2a,.2,.8));floor.rotation.x=-Math.PI/2;floor.position.y=-2.2;scene.add(floor);
+function animate(){requestAnimationFrame(animate);if(auto&&!drag)rotY+=.003;caseGroup.rotation.y=rotY;caseGroup.rotation.x=rotX;caseGroup.scale.setScalar(zoom);renderer.render(scene,camera)}animate();
+</script></body></html>
