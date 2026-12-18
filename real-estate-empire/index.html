@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real Estate Empire</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e30;--panel2:#182840;--line:#263b55;--text:#edf4fb;--muted:#91a5bb;--gold:#f4c56a;--green:#54d69a;--red:#ff7b7b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#203c5b 0%,var(--bg) 58%);color:var(--text);font:14px Inter,system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:750;transition:.16s}button:hover{filter:brightness(1.12);transform:translateY(-1px)}button:disabled{opacity:.38;cursor:not-allowed;transform:none}
+.primary{background:linear-gradient(135deg,#f4c56a,#e6a83c);color:#182333}.secondary{background:#243952;color:#e8f1fa;border:1px solid #39516c}.quiet{background:transparent;color:var(--muted);border:1px solid var(--line)}.danger{background:#512c37;color:#ffd9dc}
+header{max-width:1280px;margin:auto;padding:25px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#f5cf7a,#b87a2c);display:grid;place-items:center;color:#192436;font-size:23px;font-weight:900;box-shadow:0 8px 25px #d59b3b30}.brand h1{font-size:19px;letter-spacing:1.8px;margin:0}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:4px}.save{color:var(--green);font-size:11px}
+main{max-width:1280px;margin:auto;padding:12px 24px 38px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 20px}.stat,.card,.property{background:linear-gradient(145deg,#17263a,#111d2e);border:1px solid var(--line);border-radius:15px}.stat{padding:15px 17px}.stat label{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}.stat strong{display:block;font-size:25px;margin-top:7px;letter-spacing:-.5px}.stat em{font-style:normal;color:var(--green);font-size:11px}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr);gap:17px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}.section-head h2{font-size:16px;margin:0}.section-head span{color:var(--muted);font-size:11px}.properties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.property{overflow:hidden}.art{height:128px;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#28465b,#13283b)}.art:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#09132199,transparent 70%)}.building{position:relative;font-size:65px;filter:drop-shadow(0 9px 5px #0005)}.tag{position:absolute;top:11px;left:11px;background:#0b1728d9;border:1px solid #ffffff25;border-radius:20px;padding:5px 9px;font-size:9px;letter-spacing:1px;text-transform:uppercase}.art .level{position:absolute;right:11px;top:11px;color:#f7d68e;font-size:10px}.propbody{padding:14px}.propbody h3{margin:0 0 4px;font-size:15px}.muted{color:var(--muted)}.propstats{display:flex;justify-content:space-between;gap:8px;margin:12px 0;font-size:11px}.propstats b{display:block;color:#f1f6fc;font-size:13px;margin-top:3px}.propactions{display:flex;gap:7px}.propactions button{flex:1;padding:9px 7px;font-size:11px}.side{display:grid;align-content:start;gap:13px}.card{padding:16px}.card h3{margin:0 0 12px;font-size:14px}.income-box{background:#0d1b2b;border:1px solid #29445b;border-radius:12px;padding:14px}.income-box strong{font-size:26px;color:var(--green);display:block}.income-box small{color:var(--muted)}.income-box button{width:100%;margin-top:12px}.event{font-size:12px;line-height:1.5;color:#c4d2df}.event b{color:var(--gold)}.upgrade{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.upgrade:first-of-type{border-top:0}.upgrade b{display:block;font-size:12px}.upgrade small{color:var(--muted);font-size:10px}.upgrade button{font-size:10px;padding:8px 10px;white-space:nowrap}.empty{grid-column:1/-1;padding:30px;text-align:center;color:var(--muted);border:1px dashed #38516a;border-radius:14px}.market{display:grid;gap:9px}.market-item{display:flex;gap:11px;align-items:center;padding:11px;border-radius:11px;background:#0d1a2a;border:1px solid #263b55}.market-icon{font-size:27px}.market-info{flex:1;min-width:0}.market-info b{display:block;font-size:12px}.market-info small{color:var(--muted);font-size:10px}.market-item button{padding:8px 10px;font-size:10px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#e7bd67;color:#182333;padding:12px 18px;border-radius:10px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px #0006;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}footer{text-align:center;color:#60758c;font-size:10px;margin-top:24px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){header,main{padding-left:14px;padding-right:14px}.properties{grid-template-columns:1fr}.brand h1{font-size:15px}.stat strong{font-size:21px}.save{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">⌂</div><div><h1>REAL ESTATE EMPIRE</h1><small>BUILD IT. OWN IT. GROW IT.</small></div></div><div class="save" id="saveStatus">● GAME SAVED LOCALLY</div></header>
+<main>
+<div class="stats">
+ <div class="stat"><label>Available cash</label><strong id="cash">$50,000</strong><em>Ready to invest</em></div>
+ <div class="stat"><label>Portfolio value</label><strong id="portfolio">$0</strong><em id="ownedCount">0 properties owned</em></div>
+ <div class="stat"><label>Rent per collection</label><strong id="rent">$0</strong><em>Collect to grow your cash</em></div>
+ <div class="stat"><label>Reputation</label><strong id="rep">★ 1.0</strong><em id="repLabel">New investor</em></div>
+</div>
+<div class="layout">
+ <section>
+  <div class="section-head"><h2>Your property portfolio</h2><span id="portfolioHint">Start with your first investment</span></div>
+  <div class="properties" id="owned"></div>
+  <div class="section-head" style="margin-top:24px"><h2>Property marketplace</h2><span>Find your next investment</span></div>
+  <div class="market" id="market"></div>
+ </section>
+ <aside class="side">
+  <div class="card"><h3>Rental income</h3><div class="income-box"><small>UNCLAIMED RENT</small><strong id="pending">$0</strong><small id="incomeTimer">Your properties are earning rent.</small><button class="primary" id="collectBtn" onclick="collectRent()">Collect rent</button></div></div>
+  <div class="card"><h3>Market update</h3><div class="event" id="eventText">🏙️ <b>Welcome to the city!</b><br>Property values are steady. Find your first investment and start building your empire.</div></div>
+  <div class="card"><h3>Company upgrades</h3>
+   <div class="upgrade"><div><b>Property Manager</b><small>Increase rent income by 10%</small></div><button class="secondary" id="managerBtn" onclick="buyUpgrade('manager')">$12,000</button></div>
+   <div class="upgrade"><div><b>Market Research</b><small>Improve property resale values by 8%</small></div><button class="secondary" id="researchBtn" onclick="buyUpgrade('research')">$18,000</button></div>
+   <div class="upgrade"><div><b>Renovation Crew</b><small>Renovations cost 15% less</small></div><button class="secondary" id="crewBtn" onclick="buyUpgrade('crew')">$15,000</button></div>
+  </div>
+  <div class="card"><h3>Empire milestones</h3><div class="event" id="milestones">□ Buy your first property<br>□ Own 3 properties<br>□ Reach $250K portfolio value<br>□ Become a city developer</div></div>
+  <button class="quiet" onclick="resetGame()" style="width:100%">Reset game</button>
+ </aside>
+</div>
+<footer>REAL ESTATE EMPIRE · A CITY-BUILDING BUSINESS SIMULATOR · PROGRESS SAVES IN THIS BROWSER</footer>
+</main><div class="toast" id="toast"></div>
+<script>
+const catalog=[
+{id:'starter',name:'Starter House',type:'Residential',price:25000,rent:2400,emoji:'🏡',desc:'A small home in a growing neighborhood.'},
+{id:'duplex',name:'City Duplex',type:'Residential',price:85000,rent:7200,emoji:'🏘️',desc:'Two units. Double the tenant opportunities.'},
+{id:'townhome',name:'Modern Townhome',type:'Residential',price:145000,rent:10800,emoji:'🏠',desc:'A popular home near downtown.'},
+{id:'store',name:'Corner Retail Store',type:'Commercial',price:220000,rent:15500,emoji:'🏬',desc:'A busy storefront on a main street.'},
+{id:'apartments',name:'Apartment Complex',type:'Commercial',price:650000,rent:42000,emoji:'🏢',desc:'A multi-unit building with room to grow.'},
+{id:'office',name:'Office Tower',type:'Commercial',price:1800000,rent:108000,emoji:'🏙️',desc:'Premium office space in the business district.'},
+{id:'hotel',name:'Luxury Hotel',type:'Luxury',price:5200000,rent:285000,emoji:'🏨',desc:'A landmark destination for visitors.'},
+{id:'skyscraper',name:'Downtown Skyscraper',type:'Luxury',price:12000000,rent:650000,emoji:'🌆',desc:'A defining piece of the city skyline.'}
+];
+const initial=()=>({cash:50000,owned:[],pending:0,rep:1,upgrades:{manager:false,research:false,crew:false},lastTick:Date.now(),marketBoost:1});
+let game=load();
+function load(){try{const s=JSON.parse(localStorage.getItem('rei-save'));if(s&&typeof s.cash==='number')return s}catch(e){}return initial()}
+function money(n){return '$'+Math.floor(n).toLocaleString('en-US')}
+function save(){localStorage.setItem('rei-save',JSON.stringify(game));document.getElementById('saveStatus').textContent='● GAME SAVED LOCALLY'}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2100)}
+function rentRate(p){return Math.floor(p.rent*(1+(p.level-1)*.22)*(game.upgrades.manager?1.1:1))}
+function totalRent(){return game.owned.reduce((a,p)=>a+rentRate(p),0)}
+function valueOf(p){return Math.floor(p.price*(1+(p.level-1)*.18)*(game.upgrades.research?1.08:1))}
+function tick(){const now=Date.now(),elapsed=Math.max(0,Math.min(86400*7,(now-game.lastTick)/1000));game.pending+=totalRent()*elapsed/60;game.lastTick=now;save();render()}
+function buy(id){const p=catalog.find(x=>x.id===id);if(!p||game.cash<p.price)return;game.cash-=p.price;game.owned.push({...p,level:1,uid:Date.now()+Math.random()});game.rep=Math.min(5,game.rep+.15);toast(p.name+' purchased!');save();render()}
+function collectRent(){const amount=Math.floor(game.pending);if(amount<1){toast('No rent ready to collect yet.');return}game.cash+=amount;game.pending=0;toast('Collected '+money(amount)+' in rent!');save();render()}
+function renovate(uid){const p=game.owned.find(x=>x.uid===uid);if(!p)return;const cost=Math.floor(p.price*(.12+(p.level-1)*.05)*(game.upgrades.crew?.85:1));if(game.cash<cost){toast('Not enough cash for this renovation.');return}game.cash-=cost;p.level++;game.rep=Math.min(5,game.rep+.08);toast(p.name+' upgraded to level '+p.level+'!');save();render()}
+function sell(uid){const i=game.owned.findIndex(x=>x.uid===uid);if(i<0)return;const p=game.owned[i],proceeds=Math.floor(valueOf(p)*.82);game.cash+=proceeds;game.owned.splice(i,1);toast('Sold '+p.name+' for '+money(proceeds));save();render()}
+function buyUpgrade(k){const data={manager:[12000,'Property Manager'],research:[18000,'Market Research'],crew:[15000,'Renovation Crew']}[k];if(game.upgrades[k])return;if(game.cash<data[0]){toast('Not enough cash.');return}game.cash-=data[0];game.upgrades[k]=true;toast(data[1]+' purchased!');save();render()}
+function marketEvent(){const events=[['📈','Neighborhood boom','Property values are climbing. A great time to expand.'],['🏗️','New development','A new transit project is attracting tenants to the city.'],['🛍️','Retail is thriving','Local businesses are looking for great storefronts.'],['🌧️','Quiet market day','The market is taking a breather. Keep collecting rent and planning ahead.'],['⭐','City spotlight','Your growing portfolio is getting noticed. Keep building your reputation.']];const e=events[Math.floor(Math.random()*events.length)];document.getElementById('eventText').innerHTML=e[0]+' <b>'+e[1]+'</b><br>'+e[2]}
+function render(){
+ document.getElementById('cash').textContent=money(game.cash);
+ const pv=game.owned.reduce((a,p)=>a+valueOf(p),0);
+ document.getElementById('portfolio').textContent=money(pv);
+ document.getElementById('ownedCount').textContent=game.owned.length+' properties owned';
+ document.getElementById('rent').textContent=money(totalRent());
+ document.getElementById('pending').textContent=money(game.pending);
+ document.getElementById('rep').textContent='★ '+game.rep.toFixed(1);
+ document.getElementById('repLabel').textContent=game.rep<2?'New investor':game.rep<3?'Local investor':game.rep<4?'Established developer':'City legend';
+ document.getElementById('portfolioHint').textContent=game.owned.length?game.owned.length+' investments working for you':'Start with your first investment';
+ document.getElementById('collectBtn').disabled=game.pending<1;
+ const owned=document.getElementById('owned');
+ owned.innerHTML=game.owned.length?'': '<div class="empty">🏡<br><br><b>Your empire starts here.</b><br>Buy your first property in the marketplace below.</div>';
+ game.owned.forEach(p=>{const div=document.createElement('article');div.className='property';const cost=Math.floor(p.price*(.12+(p.level-1)*.05)*(game.upgrades.crew?.85:1));div.innerHTML='<div class="art"><span class="tag">'+p.type+'</span><span class="level">LEVEL '+p.level+'</span><span class="building">'+p.emoji+'</span></div><div class="propbody"><h3>'+p.name+'</h3><div class="muted" style="font-size:11px">Estimated value '+money(valueOf(p))+'</div><div class="propstats"><span>RENT / MIN<b>'+money(rentRate(p))+'</b></span><span>UPGRADE COST<b>'+money(cost)+'</b></span></div><div class="propactions"><button class="secondary" onclick="renovate('+p.uid+')">Renovate</button><button class="quiet" onclick="sell('+p.uid+')">Sell · '+money(Math.floor(valueOf(p)*.82))+'</button></div></div>';owned.appendChild(div)});
+ const market=document.getElementById('market');market.innerHTML='';
+ catalog.filter(p=>!game.owned.some(o=>o.id===p.id)).forEach(p=>{const item=document.createElement('div');item.className='market-item';item.innerHTML='<div class="market-icon">'+p.emoji+'</div><div class="market-info"><b>'+p.name+'</b><small>'+p.type+' · '+money(p.rent)+'/min potential rent</small></div><button class="primary" '+(game.cash<p.price?'disabled':'')+' onclick="buy(\''+p.id+'\')">'+money(p.price)+'</button>';market.appendChild(item)});
+ document.getElementById('managerBtn').textContent=game.upgrades.manager?'OWNED':'$12,000';document.getElementById('managerBtn').disabled=game.upgrades.manager;
+ document.getElementById('researchBtn').textContent=game.upgrades.research?'OWNED':'$18,000';document.getElementById('researchBtn').disabled=game.upgrades.research;
+ document.getElementById('crewBtn').textContent=game.upgrades.crew?'OWNED':'$15,000';document.getElementById('crewBtn').disabled=game.upgrades.crew;
+ const checks=[game.owned.length>0,game.owned.length>=3,pv>=250000,pv>=5000000];document.getElementById('milestones').innerHTML=checks.map((v,i)=>(v?'☑':'□')+' '+['Buy your first property','Own 3 properties','Reach $250K portfolio value','Become a city developer'][i]).join('<br>');
+ save();
+}
+function resetGame(){if(!confirm('Reset your empire and erase this browser save?'))return;game=initial();save();render();toast('New game started. Good luck!')}
+setInterval(tick,1000);setInterval(marketEvent,45000);render();
+</script>
+</body></html>
